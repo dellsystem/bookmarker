@@ -1682,21 +1682,30 @@ def add_tag(request):
 
 @login_required
 def sync_goodreads(request):
-    # Scrape the goodreads website and show the results (paginated)
     try:
         page = int(request.GET.get('page', 1))
     except ValueError:
         page = 1
 
-    books = goodreadstools.get_books(page)
-    context = {
-        'books': books,
-        'page': page,
-        'previous_page': page - 1,
-        'next_page': page + 1,
-    }
+    # We can no longer scrape the goodreads website directly (WAF!!)
+    # so instead we make the user do it. lol.
+    if request.method == 'GET':
+        context = {
+            'url': goodreadstools.get_url(page)
+        }
+        return render(request, 'sync_goodreads_form.html', context)
+    else:
+        copied_html = request.POST.get('html')
+        books = goodreadstools.get_books(copied_html)
 
-    return render(request, 'sync_goodreads.html', context)
+        context = {
+            'books': books,
+            'page': page,
+            'previous_page': page - 1,
+            'next_page': page + 1,
+        }
+
+        return render(request, 'sync_goodreads.html', context)
 
 
 @login_required

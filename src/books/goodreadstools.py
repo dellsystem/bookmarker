@@ -3,7 +3,6 @@ import collections
 # hacking bs4 support for latest Python
 collections.Callable = collections.abc.Callable
 from datetime import datetime
-import requests
 import urllib.parse
 
 from django.conf import settings
@@ -15,7 +14,6 @@ USER_ID = '60292716-wendy-liu'
 BASE_URL = "https://www.goodreads.com"
 BOOK_URL = BASE_URL + '/book/show/'
 READ_URL = BASE_URL + "/review/list/{}?shelf=read&sort=date_read&order=d".format(USER_ID)
-USER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/50.0.2661.102 Safari/537.36'
 AUTHOR_URL = BASE_URL + '/author/show/'
 RESOLUTION = '_SY475_'
 
@@ -64,20 +62,14 @@ def _parse_date(field):
         ).date()
 
 
-def get_books(page):
-    """This is a horrible and obviously temporary workaround but I guess Goodreads just changed their website to require auth for the review list page. So we fake it by sending some cookies to simulate being logged in. I just downloaded some subset from my current active session which seems to work. I think the earliest one expires Oct 24 2026. Whatever, I'll deal with it then.
-    Not checked into source control for obvious reasons. Must be added as an environment variable.
+def get_url(page):
+    return '{}&page={}'.format(READ_URL, page)
+
+
+def get_books(html):
+    """OK so here's the deal. AWS WAF controls make it really hard to guarantee that I'll be able to actually scrape any Goodreads pages programmatically. The best alternative I have (without having to redo my whole system) is to show a link in the browser, have the user open that link, then paste in the source code from that page, and have beautifulsoup do the rest. It should go without saying that I really do hate Goodreads and want to eventually stop relying on its stupid everchanging rules.
     """
-    cookies = {
-        'at-main': settings.GOODREADS_AT_COOKIE,
-        'ubid-main': settings.GOODREADS_UBID_COOKIE,
-    }
-    url = '{}&page={}'.format(READ_URL, page)
-    response = requests.get(url, headers={
-        'User-Agent': USER_AGENT  # we just need a fake user agent or it 403s
-    }, cookies=cookies)
-    response.raise_for_status()
-    soup = bs4.BeautifulSoup(response.content.decode(), "html.parser")
+    soup = bs4.BeautifulSoup(html, "html.parser")
     rows = soup.select("table#books tbody tr")
 
     books = []

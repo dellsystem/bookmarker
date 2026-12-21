@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% load humanize %}
+{% load markdown_filter %}
+
+{% block title %}Sync Goodreads reviews{% endblock %}
+
+{% block breadcrumbs %}
+<div class="active section">Sync</div>
+{% endblock %}
+
+{% block content %}
+<div class="ui center aligned basic segment">
+    <h2><a href="{{ url }}">{{ url }}</a></h2>
+	  <form class="ui form" method="POST" action="">
+        {% csrf_token %}
+        <div class="ui sixteen wide field">
+            <label>HTML</label>
+            <textarea name="html"></textarea>
+        </div>
+        <button type="submit" name="submit" value="submit"
+                class="ui blue button">
+            Submit
+        </button>
+	  </form>
+</div>
+{% endblock %}
