@@ -264,6 +264,12 @@ $('.display-rating').rating({
 $('.ui.dropdown').dropdown({fullTextSearch: 'exact'});
 $('.ui.checkbox').checkbox();
 
+$('#id_author-authors').on('change', function() {
+    if (this.selectedOptions.length > 0) {
+        $('#id_author-is_custom').closest('.ui.checkbox').checkbox('check');
+    }
+});
+
 // Enable or disable fields on the book form page acc to the is-read checkbox
 $('#is-read-checkbox input').change(function() {
     toggleIsReadFields(this.checked);
